@@ -54,6 +54,7 @@
   .enter { animation: enter .3s ease-out; }
   .wobble { animation: wobble .16s 3; }
   @media (prefers-reduced-motion: reduce) { .enter, .wobble { animation: none; } }
+  #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -103,6 +104,8 @@
   </section>
 </div>
 
+<canvas id="confetti" aria-hidden="true" hidden></canvas>
+
 <script>
 // Hier lassen sich Spieler ändern: Nummer: [Name auf dem Trikot, Text darunter]
 const PLAYERS = {
@@ -145,6 +148,7 @@ function newGame() {
   open = [...NUMBERS];
   current = null;
   attempts = 0;
+  stopConfetti();
   el("end").hidden = true;
   el("game").hidden = false;
   nextTask();
@@ -212,6 +216,54 @@ function showEnd() {
   el("mistakes").textContent = attempts - TOTAL;
   el("rate").textContent = Math.round(TOTAL / attempts * 100) + " %";
   el("restart").focus();
+  startConfetti();
+}
+
+// Konfettiregen am Ende (etwa 7 Sekunden)
+let confettiFrame = 0;
+
+function stopConfetti() {
+  cancelAnimationFrame(confettiFrame);
+  el("confetti").hidden = true;
+}
+
+function startConfetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const canvas = el("confetti");
+  const ctx = canvas.getContext("2d");
+  const colors = ["#d3122e", "#ffffff", "#ff5a6e", "#ffd34d", "#5aa9ff"];
+  const w = canvas.width = innerWidth;
+  const h = canvas.height = innerHeight;
+  const pieces = Array.from({ length: 180 }, () => ({
+    x: Math.random() * w,
+    delay: Math.random() * 3.5,
+    speed: h * (0.3 + Math.random() * 0.25),
+    size: 7 + Math.random() * 7,
+    sway: 10 + Math.random() * 25,
+    turn: 2 + Math.random() * 5,
+    color: colors[Math.floor(Math.random() * colors.length)]
+  }));
+  canvas.hidden = false;
+  let start;
+  function draw(now) {
+    start ??= now;
+    const time = (now - start) / 1000;
+    if (time > 7.2) return stopConfetti();
+    ctx.clearRect(0, 0, w, h);
+    for (const p of pieces) {
+      const t = time - p.delay;
+      if (t < 0) continue;
+      ctx.save();
+      ctx.translate(p.x + Math.sin(t * 2 + p.turn) * p.sway, t * p.speed - 20);
+      ctx.rotate(t * p.turn);
+      ctx.scale(1, Math.cos(t * p.turn * 1.5)); // Blättchen dreht sich
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size / 1.5);
+      ctx.restore();
+    }
+    confettiFrame = requestAnimationFrame(draw);
+  }
+  confettiFrame = requestAnimationFrame(draw);
 }
 
 el("form").addEventListener("submit", event => {
