@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quadratzahlen mit Bayern-Trikots</title>
-<meta name="description" content="Quadratzahlen von 1 bis 25 üben – mit den Rückennummern des FC Bayern.">
+<meta name="description" content="Quadratzahlen von 1 bis 20 und 25 üben – mit den Rückennummern des FC Bayern.">
 <style>
   :root {
     --bg: #0c1020; --panel: #171d33; --line: #313a5c; --text: #f4f5fa; --muted: #a9b1cc;
@@ -60,9 +60,9 @@
 <div class="app">
   <header>
     <h1>Quadratzahlen</h1>
-    <span class="count"><b id="solved">0</b> / 25 richtig</span>
+    <span class="count"><b id="solved">0</b> / 21 richtig</span>
   </header>
-  <progress id="progress" max="25" value="0" aria-label="Fortschritt"></progress>
+  <progress id="progress" max="21" value="0" aria-label="Fortschritt"></progress>
 
   <main id="game">
     <svg id="shirt" class="shirt" viewBox="0 0 400 390" aria-hidden="true">
@@ -92,8 +92,8 @@
   </main>
 
   <section id="end" class="end" hidden>
-    <h2>Alle 25 geschafft!</h2>
-    <p>Du hast jede Quadratzahl von 1 bis 25 richtig gelöst.</p>
+    <h2>Alle 21 geschafft!</h2>
+    <p>Du hast die Quadratzahlen von 1 bis 20 und die von 25 richtig gelöst.</p>
     <dl class="stats">
       <div><dt>Versuche</dt><dd id="attempts"></dd></div>
       <div><dt>Fehler</dt><dd id="mistakes"></dd></div>
@@ -126,15 +126,12 @@ const PLAYERS = {
   18: ["Klose", "Miroslav Klose · früherer Spieler"],
   19: ["Davies", "Alphonso Davies"],
   20: ["Salihamidžić", "Hasan Salihamidžić · früherer Spieler"],
-  21: ["Ito", "Hiroki Ito"],
-  22: ["Guerreiro", "Raphaël Guerreiro · früherer Spieler"],
-  23: ["Boey", "Sacha Boey"],
-  24: ["Santa Cruz", "Roque Santa Cruz · früherer Spieler"],
   25: ["Müller", "Thomas Müller · früherer Spieler"]
 };
 
 const el = id => document.getElementById(id);
-const TOTAL = 25;
+const NUMBERS = Object.keys(PLAYERS).map(Number); // gefragt werden genau die Nummern oben
+const TOTAL = NUMBERS.length;
 let open, current, attempts, phase; // phase: "input" | "correct" | "wrong"
 
 function animate(cls) {
@@ -145,7 +142,7 @@ function animate(cls) {
 }
 
 function newGame() {
-  open = Array.from({ length: TOTAL }, (_, i) => i + 1);
+  open = [...NUMBERS];
   current = null;
   attempts = 0;
   el("end").hidden = true;
