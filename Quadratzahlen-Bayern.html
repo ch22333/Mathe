@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quadratzahlen mit Bayern-Trikots</title>
+<meta name="description" content="Quadratzahlen von 1 bis 25 üben – mit den Rückennummern des FC Bayern.">
+<style>
+  :root {
+    --bg: #0c1020; --panel: #171d33; --line: #313a5c; --text: #f4f5fa; --muted: #a9b1cc;
+    --red: #d3122e; --red-dark: #960d22; --ok: #7be3a4; --ok-bg: #11341f; --bad: #ffb0b5; --bad-bg: #43141c;
+    --sport: Impact, "Haettenschweiler", "Arial Narrow Bold", "Roboto Condensed", "Arial Narrow", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100dvh; color: var(--text);
+    background: radial-gradient(circle at 50% 32%, #3a1024 0, var(--bg) 60%) no-repeat var(--bg);
+    font: 17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .app { width: 100%; max-width: 460px; margin: 0 auto; padding: 16px; text-align: center; }
+  header { display: flex; justify-content: space-between; align-items: baseline; }
+  h1 { margin: 0; font-size: 21px; }
+  .count { color: var(--muted); font-variant-numeric: tabular-nums; }
+  progress { display: block; width: 100%; height: 8px; margin: 10px 0 12px; border: 0; border-radius: 4px; overflow: hidden; background: var(--line); appearance: none; -webkit-appearance: none; }
+  progress::-webkit-progress-bar { background: var(--line); }
+  progress::-webkit-progress-value { background: var(--red); transition: width .3s; }
+  progress::-moz-progress-bar { background: var(--red); }
+  .shirt { display: block; width: min(100%, 38vh, 330px); min-width: 210px; margin: 0 auto; }
+  .shirt text { font-family: var(--sport); font-weight: 700; font-synthesis: none; fill: #fff; text-anchor: middle; }
+  .player { min-height: 1.5em; margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+  .question { margin: 2px 0 14px; font-size: 27px; font-weight: 700; }
+  sup { font-size: .6em; line-height: 0; }
+  form { display: flex; gap: 10px; }
+  input, button { min-height: 54px; border-radius: 12px; font: inherit; font-weight: 700; }
+  input { flex: 1; min-width: 0; padding: 0 12px; text-align: center; font-size: 24px; color: var(--text); background: var(--panel); border: 2px solid var(--line); }
+  input::placeholder { color: #8d96b5; font-size: 18px; }
+  input:disabled { opacity: 1; -webkit-text-fill-color: var(--text); }
+  button { padding: 0 22px; color: #fff; background: var(--red); border: 0; cursor: pointer; }
+  button:hover { background: #b80f27; }
+  input:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .feedback { min-height: 50px; margin: 12px 0 8px; padding: 12px; border-radius: 12px; }
+  .feedback.ok { color: var(--ok); background: var(--ok-bg); }
+  .feedback.bad { color: var(--bad); background: var(--bad-bg); }
+  .note { margin: 0; color: var(--muted); font-size: 13px; }
+  .stats { display: flex; justify-content: space-around; margin: 26px 0; padding: 18px 8px; border-radius: 14px; background: var(--panel); }
+  .stats div { display: flex; flex-direction: column-reverse; }
+  .stats dt { color: var(--muted); font-size: 14px; }
+  .stats dd { margin: 0; font-size: 30px; font-weight: 700; }
+  .end { padding-top: 9vh; }
+  .end h2 { margin: 0 0 6px; font-size: 32px; }
+  @keyframes enter { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes wobble { 25% { transform: translateX(-9px); } 75% { transform: translateX(9px); } }
+  .enter { animation: enter .3s ease-out; }
+  .wobble { animation: wobble .16s 3; }
+  @media (prefers-reduced-motion: reduce) { .enter, .wobble { animation: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Quadratzahlen</h1>
+    <span class="count"><b id="solved">0</b> / 25 richtig</span>
+  </header>
+  <progress id="progress" max="25" value="0" aria-label="Fortschritt"></progress>
+
+  <main id="game">
+    <svg id="shirt" class="shirt" viewBox="0 0 400 390" aria-hidden="true">
+      <defs>
+        <linearGradient id="cloth" x1="0" x2="1">
+          <stop offset="0" stop-color="#b30e27"/><stop offset=".5" stop-color="#e01a37"/><stop offset="1" stop-color="#b30e27"/>
+        </linearGradient>
+      </defs>
+      <path d="M142 28 L64 58 Q34 72 24 112 L8 176 L78 196 L96 148 Z" fill="#b30e27"/>
+      <path d="M258 28 L336 58 Q366 72 376 112 L392 176 L322 196 L304 148 Z" fill="#b30e27"/>
+      <path d="M11 163 L82 183 M389 163 L318 183" stroke="#fff" stroke-width="9"/>
+      <path d="M142 28 Q200 58 258 28 L306 50 L304 366 Q200 384 96 366 L94 50 Z" fill="url(#cloth)"/>
+      <path d="M94 50 L96 148 M306 50 L304 148" stroke="#850b1e" stroke-width="2"/>
+      <path d="M142 28 Q200 58 258 28" fill="none" stroke="#fff" stroke-width="10"/>
+      <path d="M96 354 Q200 372 304 354" fill="none" stroke="#fff" stroke-width="5"/>
+      <text id="name" x="200" y="110" font-size="36" letter-spacing="1"></text>
+      <text id="number" x="200" y="282" font-size="168"></text>
+    </svg>
+    <p id="player" class="player"></p>
+    <p class="question" id="question"></p>
+    <form id="form" autocomplete="off">
+      <input id="answer" type="text" inputmode="numeric" maxlength="4" placeholder="Ergebnis" aria-labelledby="question">
+      <button id="button">Prüfen</button>
+    </form>
+    <p id="feedback" class="feedback" role="status"></p>
+    <p class="note">Kader 2026/27, Stand Dezember 2026. Freie Nummern zeigen frühere Spieler.</p>
+  </main>
+
+  <section id="end" class="end" hidden>
+    <h2>Alle 25 geschafft!</h2>
+    <p>Du hast jede Quadratzahl von 1 bis 25 richtig gelöst.</p>
+    <dl class="stats">
+      <div><dt>Versuche</dt><dd id="attempts"></dd></div>
+      <div><dt>Fehler</dt><dd id="mistakes"></dd></div>
+      <div><dt>Trefferquote</dt><dd id="rate"></dd></div>
+    </dl>
+    <button id="restart" type="button">Nochmal trainieren</button>
+  </section>
+</div>
+
+<script>
+// Hier lassen sich Spieler ändern: Nummer: [Name auf dem Trikot, Text darunter]
+const PLAYERS = {
+  1: ["Neuer", "Manuel Neuer"],
+  2: ["Upamecano", "Dayot Upamecano"],
+  3: ["Kim", "Minjae Kim"],
+  4: ["Tah", "Jonathan Tah"],
+  5: ["Beckenbauer", "Franz Beckenbauer · Nummer für ihn reserviert"],
+  6: ["Kimmich", "Joshua Kimmich"],
+  7: ["Gnabry", "Serge Gnabry"],
+  8: ["Bischof", "Tom Bischof"],
+  9: ["Kane", "Harry Kane"],
+  10: ["Musiala", "Jamal Musiala"],
+  11: ["Brown", "Nathaniel Brown"],
+  12: ["Fans", "Der 12. Mann · für die Fans reserviert"],
+  13: ["Ballack", "Michael Ballack · früherer Spieler"],
+  14: ["Díaz", "Luis Díaz"],
+  15: ["Dier", "Eric Dier · früherer Spieler"],
+  16: ["Jeremies", "Jens Jeremies · früherer Spieler"],
+  17: ["Olise", "Michael Olise"],
+  18: ["Klose", "Miroslav Klose · früherer Spieler"],
+  19: ["Davies", "Alphonso Davies"],
+  20: ["Salihamidžić", "Hasan Salihamidžić · früherer Spieler"],
+  21: ["Ito", "Hiroki Ito"],
+  22: ["Guerreiro", "Raphaël Guerreiro · früherer Spieler"],
+  23: ["Boey", "Sacha Boey"],
+  24: ["Santa Cruz", "Roque Santa Cruz · früherer Spieler"],
+  25: ["Müller", "Thomas Müller · früherer Spieler"]
+};
+
+const el = id => document.getElementById(id);
+const TOTAL = 25;
+let open, current, attempts, phase; // phase: "input" | "correct" | "wrong"
+
+function animate(cls) {
+  const s = el("shirt");
+  s.classList.remove("enter", "wobble");
+  s.getBoundingClientRect(); // Animation neu starten
+  s.classList.add(cls);
+}
+
+function newGame() {
+  open = Array.from({ length: TOTAL }, (_, i) => i + 1);
+  current = null;
+  attempts = 0;
+  el("end").hidden = true;
+  el("game").hidden = false;
+  nextTask();
+}
+
+function showProgress() {
+  el("solved").textContent = TOTAL - open.length;
+  el("progress").value = TOTAL - open.length;
+}
+
+function nextTask() {
+  showProgress();
+  if (open.length === 0) return showEnd();
+  // Zufällige offene Zahl, aber möglichst nicht zweimal hintereinander dieselbe
+  const choices = open.length > 1 ? open.filter(n => n !== current) : open;
+  current = choices[Math.floor(Math.random() * choices.length)];
+
+  const [shirtName, fullName] = PLAYERS[current];
+  const name = el("name");
+  name.textContent = shirtName.toUpperCase();
+  name.setAttribute("font-size", 36);
+  const width = name.getComputedTextLength();
+  if (width > 180) name.setAttribute("font-size", 36 * 180 / width);
+  el("number").textContent = current;
+  el("player").textContent = fullName;
+  el("question").innerHTML = `Was ist ${current}<sup>2</sup>?`;
+
+  phase = "input";
+  el("feedback").className = "feedback";
+  el("feedback").textContent = "";
+  el("button").textContent = "Prüfen";
+  el("answer").disabled = false;
+  el("answer").value = "";
+  el("answer").focus({ preventScroll: true });
+  animate("enter");
+}
+
+function checkAnswer() {
+  const value = el("answer").value;
+  if (!value) return el("answer").focus();
+  attempts++;
+  const result = current * current;
+  el("answer").disabled = true;
+  if (Number(value) === result) {
+    phase = "correct";
+    open = open.filter(n => n !== current);
+    showProgress();
+    el("feedback").className = "feedback ok";
+    el("feedback").textContent = `Richtig! ${current} · ${current} = ${result}`;
+    setTimeout(nextTask, 1100);
+  } else {
+    phase = "wrong"; // Zahl bleibt offen und kommt später wieder
+    el("feedback").className = "feedback bad";
+    el("feedback").textContent = `Noch nicht. ${current} · ${current} = ${result}`;
+    el("button").textContent = "Weiter";
+    el("button").focus({ preventScroll: true });
+    animate("wobble");
+  }
+}
+
+function showEnd() {
+  el("game").hidden = true;
+  el("end").hidden = false;
+  el("attempts").textContent = attempts;
+  el("mistakes").textContent = attempts - TOTAL;
+  el("rate").textContent = Math.round(TOTAL / attempts * 100) + " %";
+  el("restart").focus();
+}
+
+el("form").addEventListener("submit", event => {
+  event.preventDefault();
+  if (phase === "input") checkAnswer();
+  else if (phase === "wrong") nextTask();
+});
+el("answer").addEventListener("input", event => {
+  event.target.value = event.target.value.replace(/\D/g, "");
+});
+el("restart").addEventListener("click", newGame);
+newGame();
+</script>
+</body>
+</html>
